@@ -33,6 +33,7 @@ _AGENT_LABELS = {
     "kilo-code": "Kilo Code",
     "antigravity": "Antigravity",
     "antigravity-cli": "Antigravity CLI",
+    "otel-genai": "OpenTelemetry GenAI",
 }
 
 

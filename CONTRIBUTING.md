@@ -24,7 +24,10 @@ Adapter ground rules:
 
 Already shipped: Claude Code, Codex CLI, Gemini CLI, Qwen Code, OpenCode, Cline/Roo/Kilo Code.
 
-Wanted: OpenClaw, Cursor CLI, Goose, OpenTelemetry GenAI spans.
+Wanted: OpenClaw, Cursor CLI, Goose.
+
+OpenTelemetry GenAI spans are read from a local Collector's file export —
+see `docs/otel-genai.md`.
 
 Amp dropped off this list: as of its 2026-03-31 build it stores threads
 server-side on `ampcode.com` instead of writing them to disk, so there is

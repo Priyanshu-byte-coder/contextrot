@@ -4,6 +4,17 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning follows
 [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **OpenTelemetry GenAI spans.** Agents instrumented with the OpenTelemetry GenAI
+  semantic conventions can be read from a local Collector's `file` exporter (OTLP
+  JSON Lines). contextrot only reads the file and never connects to a collector. Steps
+  come from inference spans that record `gen_ai.usage.input_tokens`; since that figure
+  already includes cache reads and writes, both are subtracted to get fresh input.
+  Setup in `docs/otel-genai.md`, with a loopback-only config in `examples/otel/`.
+
 ## [2.1.0] - 2026-10-07
 
 ### Added
