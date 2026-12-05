@@ -4,6 +4,17 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning follows
 [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Goose.** Reads Goose's SQLite session store (`sessions/sessions.db`, Goose ≥1.10)
+  from its per-request `usage_ledger`, never the cumulative session counters. Goose
+  folds cache reads and writes into `input_tokens`, so they are subtracted before
+  mapping to fresh input. Sessions that predate the ledger, including legacy `.jsonl`
+  files, are reported by `doctor` rather than guessed at. The database is opened
+  read-only.
+
 ## [2.1.0] - 2026-10-07
 
 ### Added

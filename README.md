@@ -122,6 +122,7 @@ each screen.
 |---|---|
 | Claude Code · Codex CLI · Gemini CLI · Qwen Code · OpenCode | ✅ |
 | Cline · Roo Code · Kilo Code (VS Code) | ✅ |
+| Goose | ✅ sessions with Goose's per-request usage ledger; older ones are reported, not read |
 | Google Antigravity — CLI and IDE | ✅ conversations since it moved to SQLite; older encrypted ones are reported, not read |
 | Cursor · Windsurf · Kiro | ⚠️ their local files don't record per-message token counts |
 
