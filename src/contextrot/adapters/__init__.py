@@ -9,6 +9,7 @@ from contextrot.adapters.cline import ClineAdapter
 from contextrot.adapters.codex import CodexAdapter
 from contextrot.adapters.gemini_cli import GeminiCliAdapter
 from contextrot.adapters.opencode import OpenCodeAdapter
+from contextrot.adapters.otel_genai import OtelGenAIAdapter
 
 ADAPTERS: dict[str, SessionAdapter] = {
     ClaudeCodeAdapter.name: ClaudeCodeAdapter(),
@@ -17,6 +18,7 @@ ADAPTERS: dict[str, SessionAdapter] = {
     GeminiCliAdapter.name: GeminiCliAdapter(),
     ClineAdapter.name: ClineAdapter(),
     AntigravityAdapter.name: AntigravityAdapter(),
+    OtelGenAIAdapter.name: OtelGenAIAdapter(),
 }
 
 __all__ = [
@@ -27,5 +29,6 @@ __all__ = [
     "CodexAdapter",
     "GeminiCliAdapter",
     "OpenCodeAdapter",
+    "OtelGenAIAdapter",
     "SessionAdapter",
 ]

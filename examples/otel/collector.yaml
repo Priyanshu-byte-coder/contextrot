@@ -1,0 +1,37 @@
+# Local OpenTelemetry Collector for contextrot: receive OTLP traces on loopback only and
+# write them to a JSON Lines file that `contextrot` reads. Nothing leaves this machine.
+#
+# Needs a Collector build that includes the `file` exporter: the core `otelcol` and
+# contrib `otelcol-contrib` distributions both do. Run from the folder you want the
+# traces in (the path below is relative to the Collector's working directory):
+#
+#   otelcol-contrib --config examples/otel/collector.yaml
+#
+# Then point contextrot at the file:  contextrot --data-dir ./contextrot-otel-traces.jsonl
+# See docs/otel-genai.md.
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 127.0.0.1:4317 # loopback only; never 0.0.0.0
+      http:
+        endpoint: 127.0.0.1:4318
+
+processors:
+  batch: {}
+
+exporters:
+  file/contextrot:
+    path: ./contextrot-otel-traces.jsonl
+    format: json # newline-delimited OTLP JSON, one line per batch
+    append: true # restarting the Collector keeps existing history
+    create_directory: true
+    # No `rotation:` — the file exporter rejects append together with rotation.
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [file/contextrot]

@@ -1341,6 +1341,7 @@ def _search_hint(agent: str, data_dir: Optional[Path]) -> str:
         "gemini-cli": "~/.gemini/tmp, ~/.qwen/tmp",
         "cline": "VS Code globalStorage (Cline/Roo/Kilo)",
         "antigravity": "~/.gemini/antigravity-cli, ~/.gemini/antigravity-ide",
+        "otel-genai": "~/.contextrot/otel/*.jsonl (or CONTEXTROT_OTEL_FILE)",
     }
     return hints.get(agent, "default location")
 
