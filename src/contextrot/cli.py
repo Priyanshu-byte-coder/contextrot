@@ -91,7 +91,9 @@ def _animate() -> bool:
     return _ANIMATE
 
 
-_AGENTS_READ = "Claude Code, Codex CLI, Gemini CLI, Qwen Code, OpenCode and Cline/Roo/Kilo Code"
+_AGENTS_READ = (
+    "Claude Code, Codex CLI, Gemini CLI, Qwen Code, OpenCode, Goose and Cline/Roo/Kilo Code"
+)
 
 
 def _no_sessions(days: Optional[int] = None) -> NoReturn:
@@ -1341,6 +1343,7 @@ def _search_hint(agent: str, data_dir: Optional[Path]) -> str:
         "gemini-cli": "~/.gemini/tmp, ~/.qwen/tmp",
         "cline": "VS Code globalStorage (Cline/Roo/Kilo)",
         "antigravity": "~/.gemini/antigravity-cli, ~/.gemini/antigravity-ide",
+        "goose": "~/.local/share/goose/sessions (or GOOSE_PATH_ROOT)",
     }
     return hints.get(agent, "default location")
 

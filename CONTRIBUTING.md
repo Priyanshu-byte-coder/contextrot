@@ -22,9 +22,9 @@ Adapter ground rules:
 - **No network calls.** contextrot is local-only; adapters read files, period.
 - **Sanitize fixtures.** Strip real file paths, code, and personal data from any transcript you commit.
 
-Already shipped: Claude Code, Codex CLI, Gemini CLI, Qwen Code, OpenCode, Cline/Roo/Kilo Code.
+Already shipped: Claude Code, Codex CLI, Gemini CLI, Qwen Code, OpenCode, Goose, Cline/Roo/Kilo Code.
 
-Wanted: OpenClaw, Cursor CLI, Goose, OpenTelemetry GenAI spans.
+Wanted: OpenClaw, Cursor CLI, OpenTelemetry GenAI spans.
 
 Amp dropped off this list: as of its 2026-03-31 build it stores threads
 server-side on `ampcode.com` instead of writing them to disk, so there is
