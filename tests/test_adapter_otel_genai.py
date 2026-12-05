@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import socket
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -19,6 +21,7 @@ import pytest
 
 from contextrot.adapters import ADAPTERS
 from contextrot.adapters.otel_genai import OtelGenAIAdapter
+from contextrot.analysis import load_sessions
 from contextrot.signals import extract_signals
 
 T0 = 1_760_000_000 * 10**9  # nanoseconds
@@ -574,3 +577,62 @@ def test_export_files_unchanged(tmp_path: Path):
              for p in (a, b)}
     assert before == after
     assert sorted(p.name for p in d.iterdir()) == ["a.jsonl", "b.jsonl"]
+
+
+# ---------------------------------------------------------------------------
+# Session <-> file mapping (the loader skips paths by mtime before parse())
+# ---------------------------------------------------------------------------
+def _run_at(trace: str, prefix: str, base_tokens: int, seconds_ago: int) -> dict:
+    """Three inference steps that ran ``seconds_ago`` seconds before now."""
+    start = int(time.time() - T0 / 1e9) - seconds_ago
+    return record(*[chat(f"{prefix}{i}", base_tokens + i, trace=trace, start=start + i)
+                    for i in range(3)])
+
+
+def _age(path: Path, days: float) -> None:
+    stamp = time.time() - days * 86400
+    os.utime(path, (stamp, stamp))
+
+
+def test_load_sessions_skips_old_file_and_loads_recent_one(tmp_path: Path):
+    d = tmp_path / "otel"
+    old = write(d / "a-old.jsonl", _run_at(TRACE_A, "o", 100, 60 * 86400))
+    write(d / "b-new.jsonl", _run_at(TRACE_B, "n", 900, 3600))
+    _age(old, 60)  # the loader's mtime pre-filter skips this file before parse()
+
+    sessions, _ = load_sessions(data_dir=d, days=30)
+    otel = [s for s in sessions if s.source == "otel-genai"]
+    assert [s.session_id for s in otel] == [f"otel-trace-{TRACE_B}"]
+    assert [st.prompt_tokens for st in otel[0].steps] == [900, 901, 902]
+    assert f"otel-trace-{TRACE_A}" not in {s.session_id for s in sessions}
+
+
+def test_sessions_sharing_a_file_each_parse_once(tmp_path: Path):
+    path = write(tmp_path / "t.jsonl",
+                 record(chat("a1", 100, trace=TRACE_A, start=0),
+                        chat("a2", 110, trace=TRACE_A, start=1)),
+                 record(chat("b1", 200, trace=TRACE_B, start=50)))
+    adapter = OtelGenAIAdapter()
+    paths = adapter.discover(path)
+    assert paths == [path, path]  # one entry per session, same file
+    first, second = adapter.parse(path), adapter.parse(path)
+    assert first is not None and second is not None
+    assert [first.session_id, second.session_id] == [
+        f"otel-trace-{TRACE_A}", f"otel-trace-{TRACE_B}",  # oldest first
+    ]
+    assert adapter.parse(path) is None  # nothing duplicated or left over
+
+
+def test_parse_only_returns_sessions_of_the_given_path(tmp_path: Path):
+    d = tmp_path / "otel"
+    first = write(d / "a.jsonl", record(chat("a1", 100, trace=TRACE_A, start=0)))
+    second = write(d / "b.jsonl", record(chat("b1", 200, trace=TRACE_B, start=50)))
+    adapter = OtelGenAIAdapter()
+    assert sorted(adapter.discover(d)) == [first, second]
+
+    got = adapter.parse(second)  # out of discovery order
+    assert got is not None and got.session_id == f"otel-trace-{TRACE_B}"
+    assert adapter.parse(second) is None
+    assert adapter.parse(tmp_path / "unrelated.jsonl") is None
+    got = adapter.parse(first)
+    assert got is not None and got.session_id == f"otel-trace-{TRACE_A}"

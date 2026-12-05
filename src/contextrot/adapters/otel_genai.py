@@ -168,9 +168,12 @@ class OtelGenAIAdapter(SessionAdapter):
 
     def __init__(self) -> None:
         # discover() reads the files and builds every session up front (one file
-        # holds many sessions, and one session can span rotated files); parse()
-        # hands them out in order, one per returned path.
-        self._jobs: deque[Session] = deque()
+        # holds many sessions, and one session can span rotated files). Each
+        # session is queued under the one path discover() returned for it, and
+        # parse(path) only hands out sessions queued for that exact path: the
+        # loader skips paths by mtime before parsing, so a single shared queue
+        # would hand a skipped file's session to the next path asked for.
+        self._jobs: dict[Path, deque[Session]] = {}
         self._skipped_inference = 0
 
     # -- discovery ----------------------------------------------------------
@@ -209,16 +212,20 @@ class OtelGenAIAdapter(SessionAdapter):
         ready.sort(key=lambda gs: gs[1].started_at or datetime.min.replace(tzinfo=timezone.utc))
         paths: list[Path] = []
         for group, session in ready:
-            self._jobs.append(session)
             # The newest file the session appears in, so the --days mtime
             # pre-filter sees real recency.
-            paths.append(max(group.files, key=_mtime))
+            path = max(group.files, key=_mtime)
+            self._jobs.setdefault(path, deque()).append(session)
+            paths.append(path)
         return paths
 
     def parse(self, path: Path) -> Session | None:
-        if not self._jobs:
+        # Sessions sharing a path come out oldest first, as discover() listed
+        # them; live.py relies on the last one parsed being the newest.
+        queue = self._jobs.get(Path(path))
+        if not queue:
             return None
-        return self._jobs.popleft()
+        return queue.popleft()
 
     def unreadable_note(self, data_dir: Path | None = None) -> str | None:
         self.discover(data_dir)
